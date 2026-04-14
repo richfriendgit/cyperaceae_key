@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Cyperaceae Key">
+  <title>Cyperaceae Polyclave</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: #f5f0e8;
+      color: #2c2c1e;
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-size: 16px;
+      margin: 0; padding: 0;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #2d4a2d 0%, #3d6b3d 60%, #4a7c4a 100%);
+      color: #f0ead8;
+      padding: 18px 24px 14px;
+      border-bottom: 3px solid #c8a84b;
+    }
+    .app-header h1 {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: clamp(1.3rem, 4vw, 1.8rem);
+      font-weight: 600;
+      margin: 0 0 2px 0;
+      letter-spacing: 0.02em;
+    }
+    .app-header .subtitle {
+      font-size: 0.82rem;
+      opacity: 0.82;
+      letter-spacing: 0.04em;
+    }
+
+    .main-layout {
+      display: flex;
+      gap: 0;
+      min-height: calc(100vh - 100px);
+    }
+
+    /* SIDEBAR */
+    .sidebar-panel {
+      width: 340px;
+      min-width: 280px;
+      max-width: 380px;
+      flex-shrink: 0;
+      background: #ede8da;
+      border-right: 1px solid #c9bfa0;
+      overflow-y: auto;
+    }
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px 10px;
+      background: #e4dcca;
+      border-bottom: 1px solid #c9bfa0;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .sidebar-header span {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #2d4a2d;
+      letter-spacing: 0.03em;
+    }
+    .sidebar-inner { padding: 14px 16px 24px; }
+
+    .btn-reset {
+      background: #c8a84b;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-family: 'DM Sans', system-ui, sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.15s;
+      min-height: 36px;
+      touch-action: manipulation;
+    }
+    .btn-reset:hover { background: #a8881f; }
+
+    /* CHARACTER GROUPS */
+    .char-group {
+      margin-bottom: 6px;
+      border: 1px solid #c9bfa0;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #f5f0e8;
+    }
+    .char-group-header {
+      background: #ddd5bf;
+      padding: 9px 12px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #2d4a2d;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+      letter-spacing: 0.02em;
+      touch-action: manipulation;
+    }
+    .char-group-header:hover { background: #cec5ae; }
+    .chevron {
+      font-size: 0.7rem;
+      opacity: 0.6;
+      transition: transform 0.2s;
+      display: inline-block;
+    }
+    .char-group-header.collapsed .chevron { transform: rotate(-90deg); }
+    .char-group-body { padding: 6px 8px 6px; }
+
+    /* CHECKBOXES */
+    .char-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+      min-height: 36px;
+      font-size: 1.0rem;
+      line-height: 1.35;
+      transition: background 0.1s;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .char-label:hover { background: #e8e0cc; }
+    .char-label input[type=checkbox] {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      cursor: pointer;
+      accent-color: #2d4a2d;
+      margin: 0;
+    }
+
+    /* MAIN PANEL */
+    .main-panel {
+      flex: 1;
+      padding: 18px 20px 32px;
+      overflow-y: auto;
+    }
+
+    .hint-bar {
+      background: #e8f0e8;
+      border: 1px solid #a8c4a8;
+      border-radius: 5px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      color: #2d4a2d;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #c9bfa0;
+      flex-wrap: wrap;
+    }
+    .taxon-count {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #2d4a2d;
+    }
+    .taxon-count .n-match {
+      font-size: 2rem;
+      color: #2d4a2d;
+    }
+    .active-chars {
+      font-size: 0.78rem;
+      color: #6b6040;
+      font-style: italic;
+    }
+
+    .taxon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 4px 6px;
+    }
+    .taxon-card {
+      background: #fff9ee;
+      border: 1px solid #d4c89a;
+      border-radius: 4px;
+      padding: 6px 10px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .taxon-card:hover {
+      border-color: #2d4a2d;
+      box-shadow: 0 1px 4px rgba(45,74,45,0.15);
+    }
+    .taxon-name {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 1.45rem;
+      font-style: italic;
+      color: #1e3220;
+      line-height: 1.25;
+    }
+
+    .no-match {
+      background: #fdf0dc;
+      border: 1px solid #e0c87a;
+      border-radius: 6px;
+      padding: 18px 20px;
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 1.05rem;
+      color: #7a5c1e;
+      text-align: center;
+    }
+
+    .app-footer {
+      background: #2d4a2d;
+      color: #a8c0a8;
+      font-size: 0.72rem;
+      text-align: center;
+      padding: 8px 16px;
+      letter-spacing: 0.04em;
+    }
+
+    @media (max-width: 680px) {
+      .main-layout { flex-direction: column; }
+      .sidebar-panel {
+        width: 100%;
+        max-width: 100%;
+        min-width: unset;
+        border-right: none;
+        border-bottom: 2px solid #c9bfa0;
+      }
+      .taxon-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+      .char-label { min-height: 44px; }
+      .btn-reset { min-height: 40px; padding: 6px 16px; }
+    }
+    @media (max-width: 400px) {
+      .taxon-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>🌿 Cyperaceae Polyclave</h1>
+  <div class="subtitle">Multi-access key — tick any characters you can observe, in any order</div>
+</div>
+
+<div class="main-layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar-panel">
+    <div class="sidebar-header">
+      <span>Characters</span>
+      <button class="btn-reset" onclick="clearAll()">Clear all</button>
+    </div>
+    <div class="sidebar-inner" id="char-groups">
+      <!-- built by JS -->
+    </div>
+  </div>
+
+  <!-- MAIN PANEL -->
+  <div class="main-panel">
+    <div class="hint-bar">
+      ℹ️ Tick characters you can observe — the list narrows in real time.
+      Tick only characters you are confident about; uncertain characters are best left unticked.
+    </div>
+    <div id="results-header" class="results-header"></div>
+    <div id="taxon-grid"></div>
+  </div>
+</div>
+
+<div class="app-footer">
+  Key: Hillary Wallace · App: Rich Friend · Based on Mk66 AIDGAP Cyperaceae (October 2025) · v1.0.6 · 2026-03-25 · 86 taxa · 30 characters
+</div>
+
+<script>
+const TAXA = {"Bolboschoenus maritimus": ["no_blade", "lf_medium", "lig_absent", "sh_dark", "rh_long", "st_triang", "plant_tall", "aquatic", "wet_grass", "coastal"], "Blysmus compressus": ["lf_narrow", "lig_short", "false_stem", "sh_pale", "rh_long", "st_triang", "rich_fen", "wet_grass"], "Blysmus rufus": ["lf_narrow", "glaucous", "lig_absent", "rh_long", "coastal", "wet_grass"], "Carex acuta": ["lf_medium", "glaucous", "lig_long", "elev_tuss", "tussock", "plant_tall", "st_triang", "wet_grass", "rich_fen", "acid_bog"], "Carex acutiformis": ["lf_broad", "glaucous", "lig_long", "sh_red", "sh_fibrous", "tussock", "plant_tall", "st_triang", "wet_grass"], "Carex appropinquata": ["lf_medium", "lig_short", "elev_tuss", "tussock", "sh_dark", "sh_fibrous", "plant_tall", "st_triang", "rich_fen", "wet_grass"], "Carex aquatilis": ["lf_medium", "glaucous", "lig_long", "sh_red", "rh_long", "plant_tall", "st_triang", "aquatic", "wet_grass", "upland"], "Carex arenaria": ["lf_narrow", "lig_short", "false_stem", "sh_pale", "rh_long", "st_triang", "coastal", "dry_grass"], "Carex atrata": ["lf_medium", "glaucous", "lig_short", "sh_red", "tussock", "st_triang", "upland", "rich_fen"], "Carex bigelowii": ["lf_medium", "glaucous", "lig_short", "sh_red", "sh_fibrous", "rh_long", "st_triang", "upland", "acid_bog", "dry_grass"], "Carex binervis": ["lf_medium", "lig_short", "sh_red", "tussock", "st_triang", "acid_bog", "wet_grass", "upland"], "Carex canescens": ["lf_narrow", "lig_short", "false_stem", "sh_pale", "st_triang", "acid_bog", "wet_grass"], "Carex capillaris": ["lf_narrow", "lig_short", "sh_fibrous", "st_triang", "upland", "rich_fen"], "Carex caryophyllea": ["lf_narrow", "lig_short", "sh_pale", "sh_fibrous", "rh_long", "st_triang", "dry_grass"], "Carex demissa": ["lf_medium", "trig_tip", "lig_short", "sh_pale", "tussock", "st_triang", "wet_grass", "acid_bog", "rich_fen"], "Carex diandra": ["lf_narrow", "glaucous", "lig_short", "sh_dark", "tussock", "st_triang", "rich_fen", "wet_grass"], "Carex digitata": ["lf_medium", "lig_short", "false_stem", "sh_red", "tussock", "st_triang", "woodland", "dry_grass"], "Carex dioica": ["lf_narrow", "lig_absent", "sh_dark", "rh_long", "st_round", "rich_fen", "acid_bog", "wet_grass", "upland"], "Carex distans": ["lf_medium", "glaucous", "lig_short", "sh_red", "sh_fibrous", "st_triang", "wet_grass", "coastal"], "Carex disticha": ["lf_narrow", "lig_long", "sh_dark", "rh_long", "st_triang", "wet_grass"], "Carex divisa": ["lf_narrow", "lig_short", "false_stem", "sh_pale", "sh_fibrous", "rh_long", "st_triang", "coastal", "wet_grass"], "Carex divulsa subsp. divulsa": ["lf_narrow", "lig_short", "false_stem", "sh_dark", "sh_fibrous", "tussock", "st_triang", "dry_grass", "woodland"], "Carex divulsa subsp. leersii": ["lf_medium", "lig_short", "false_stem", "sh_dark", "sh_fibrous", "tussock", "st_triang", "dry_grass", "woodland"], "Carex echinata": ["lf_narrow", "lig_short", "sh_pale", "tussock", "st_triang", "acid_bog", "wet_grass"], "Carex elata": ["lf_medium", "glaucous", "lig_long", "elev_tuss", "tussock", "sh_pale", "sh_fibrous", "plant_tall", "st_triang", "wet_grass", "rich_fen"], "Carex elongata": ["lf_medium", "lig_long", "false_stem", "sh_red", "tussock", "plant_tall", "st_triang", "wet_grass", "woodland"], "Carex ericetorum": ["lf_medium", "lig_short", "sh_dark", "sh_fibrous", "tussock", "st_triang", "dry_grass", "rich_fen"], "Carex extensa": ["lf_narrow", "glaucous", "lig_short", "sh_fibrous", "tussock", "st_triang", "coastal"], "Carex filiformis": ["lf_narrow", "glaucous", "lig_short", "sh_red", "rh_long", "st_triang", "wet_grass"], "Carex flacca": ["lf_medium", "glaucous", "lig_short", "sh_red", "rh_long", "st_triang", "dry_grass", "wet_grass", "rich_fen"], "Carex hirta": ["lf_medium", "hairy", "lig_long", "false_stem", "sh_red", "sh_fibrous", "rh_long", "st_triang", "wet_grass", "dry_grass"], "Carex hostiana": ["lf_medium", "trig_tip", "lig_short", "sh_pale", "sh_fibrous", "tussock", "st_triang", "rich_fen", "wet_grass"], "Carex humilis": ["lf_narrow", "lig_short", "sh_pale", "tussock", "st_triang", "dry_grass"], "Carex laevigata": ["lf_broad", "lig_long", "sh_red", "sh_fibrous", "tussock", "plant_tall", "st_triang", "wet_grass", "woodland"], "Carex lasiocarpa": ["lf_narrow", "glaucous", "trig_tip", "lig_short", "sh_red", "rh_long", "plant_tall", "st_triang", "acid_bog", "rich_fen", "wet_grass"], "Carex lepidocarpa": ["lf_medium", "trig_tip", "lig_short", "sh_pale", "tussock", "st_triang", "rich_fen", "wet_grass"], "Carex leporina": ["lf_medium", "lig_short", "false_stem", "sh_pale", "tussock", "st_triang", "dry_grass", "wet_grass"], "Carex limosa": ["lf_narrow", "glaucous", "lig_short", "sh_red", "sh_dark", "rh_long", "st_triang", "acid_bog", "rich_fen", "wet_grass", "upland"], "Carex magellanica": ["lf_medium", "lig_long", "sh_red", "rh_long", "st_triang", "acid_bog", "wet_grass", "upland"], "Carex maritima": ["lf_narrow", "lig_short", "sh_pale", "rh_long", "st_triang", "coastal", "upland"], "Carex montana": ["lf_medium", "hairy", "lig_short", "sh_red", "tussock", "rh_long", "st_triang", "dry_grass", "woodland"], "Carex muricata subsp. pairae": ["lf_narrow", "lig_short", "false_stem", "sh_dark", "sh_fibrous", "tussock", "st_triang", "dry_grass", "acid_bog"], "Carex nigra": ["lf_narrow", "lf_medium", "glaucous", "lig_short", "sh_dark", "sh_fibrous", "tussock", "st_triang", "acid_bog", "wet_grass"], "Carex ornithopoda": ["lf_medium", "trig_tip", "lig_short", "sh_red", "sh_fibrous", "tussock", "st_triang", "dry_grass", "upland", "rich_fen"], "Carex otrubae": ["lf_medium", "lig_long", "sh_dark", "sh_fibrous", "st_triang", "wet_grass", "dry_grass", "coastal"], "Carex pallescens": ["lf_medium", "hairy", "lig_short", "sh_dark", "sh_fibrous", "rh_long", "st_triang", "woodland", "dry_grass"], "Carex paniculata": ["lf_medium", "lig_long", "elev_tuss", "tussock", "sh_dark", "plant_tall", "st_triang", "wet_grass", "rich_fen"], "Carex panicea": ["lf_medium", "glaucous", "trig_tip", "lig_short", "sh_pale", "rh_long", "st_triang", "acid_bog", "rich_fen", "wet_grass"], "Carex pauciflora": ["lf_narrow", "lig_short", "sh_pale", "sh_fibrous", "st_round", "acid_bog", "upland"], "Carex pendula": ["lf_broad", "lig_long", "sh_red", "tussock", "plant_tall", "st_triang", "woodland", "wet_grass"], "Carex pilulifera": ["lf_narrow", "lig_short", "sh_red", "sh_fibrous", "tussock", "st_triang", "acid_bog", "dry_grass"], "Carex pseudocyperus": ["lf_broad", "lig_long", "sh_dark", "plant_tall", "st_triang", "wet_grass", "rich_fen"], "Carex pulicaris": ["lf_narrow", "lig_short", "sh_fibrous", "st_round", "acid_bog", "dry_grass", "upland"], "Carex punctata": ["lf_medium", "lig_long", "sh_pale", "tussock", "st_triang", "coastal", "wet_grass"], "Carex remota": ["lf_narrow", "lig_short", "false_stem", "sh_pale", "tussock", "st_triang", "woodland", "wet_grass"], "Carex riparia": ["lf_broad", "glaucous", "lig_long", "plant_tall", "tussock", "rh_long", "st_triang", "wet_grass"], "Carex rostrata": ["lf_medium", "lf_broad", "glaucous", "lig_short", "sh_pale", "rh_long", "plant_tall", "st_triang", "acid_bog", "wet_grass", "aquatic"], "Carex rupestris": ["lf_narrow", "lig_short", "sh_pale", "tussock", "st_triang", "upland", "dry_grass", "rich_fen"], "Carex saxatilis": ["lf_medium", "trig_tip", "lig_short", "sh_red", "rh_long", "st_triang", "upland", "wet_grass", "acid_bog"], "Carex simpliciuscula": ["lf_narrow", "glaucous", "lig_short", "sh_pale", "tussock", "upland", "rich_fen"], "Carex spicata": ["lf_medium", "lig_long", "false_stem", "sh_red", "tussock", "st_triang", "wet_grass", "dry_grass"], "Carex strigosa": ["lf_broad", "lig_long", "sh_pale", "tussock", "st_triang", "woodland", "wet_grass"], "Carex sylvatica": ["lf_medium", "lf_broad", "lig_short", "sh_pale", "tussock", "plant_tall", "st_triang", "woodland"], "Carex vaginata": ["lf_medium", "lig_short", "sh_pale", "rh_long", "st_triang", "upland", "acid_bog", "rich_fen"], "Carex vesicaria": ["lf_medium", "lig_long", "sh_red", "tussock", "plant_tall", "st_triang", "wet_grass", "acid_bog"], "Carex viridula": ["lf_narrow", "lig_short", "sh_pale", "tussock", "st_triang", "rich_fen", "coastal", "wet_grass"], "Carex vulpina": ["lf_medium", "lig_long", "sh_dark", "sh_fibrous", "st_triang", "wet_grass"], "Cladium mariscus": ["lf_broad", "lig_absent", "glaucous", "plant_tall", "rh_long", "st_triang", "rich_fen", "wet_grass"], "Eleogiton fluitans": ["lf_narrow", "lig_absent", "st_round", "aquatic", "acid_bog"], "Eleocharis acicularis": ["no_blade", "lig_absent", "aquatic"], "Eleocharis multicaulis": ["no_blade", "lig_absent", "tussock", "st_round", "acid_bog", "upland"], "Eleocharis palustris": ["no_blade", "lig_absent", "sh_red", "rh_long", "st_round", "plant_tall", "aquatic", "wet_grass"], "Eleocharis quinqueflora": ["no_blade", "lig_absent", "sh_red", "tussock", "rich_fen", "acid_bog", "coastal", "upland"], "Eleocharis uniglumis": ["no_blade", "lig_absent", "sh_red", "rh_long", "st_round", "plant_tall", "aquatic", "coastal", "wet_grass"], "Eriophorum angustifolium": ["lf_medium", "trig_tip", "lig_short", "sh_red", "rh_long", "plant_tall", "st_triang", "acid_bog", "wet_grass", "upland"], "Eriophorum latifolium": ["lf_medium", "trig_tip", "lig_short", "sh_pale", "st_triang", "rich_fen", "wet_grass", "upland"], "Eriophorum vaginatum": ["setaceous", "lig_absent", "sh_pale", "elev_tuss", "tussock", "st_triang", "acid_bog", "upland"], "Isolepis cernua": ["lf_narrow", "lig_absent", "sh_red", "tussock", "st_round", "coastal", "wet_grass"], "Isolepis setacea": ["lf_narrow", "lig_absent", "sh_red", "tussock", "st_round", "wet_grass", "acid_bog"], "Rhynchospora alba": ["lf_narrow", "lig_absent", "sh_pale", "tussock", "st_triang", "acid_bog", "wet_grass"], "Rhynchospora fusca": ["lf_narrow", "lig_absent", "rh_long", "st_triang", "acid_bog", "wet_grass"], "Schoenus nigricans": ["setaceous", "lig_short", "sh_dark", "tussock", "st_triang", "rich_fen", "acid_bog", "coastal", "upland"], "Schoenoplectus lacustris": ["no_blade", "lig_absent", "sh_red", "rh_long", "st_round", "plant_tall", "aquatic"], "Schoenoplectus tabernaemontani": ["no_blade", "lig_absent", "glaucous", "sh_red", "rh_long", "st_round", "plant_tall", "aquatic", "coastal"], "Scirpus sylvaticus": ["lf_broad", "lig_short", "sh_pale", "tussock", "plant_tall", "st_triang", "wet_grass", "woodland"], "Trichophorum cespitosum s.l.": ["setaceous", "lig_absent", "sh_pale", "elev_tuss", "tussock", "st_round", "acid_bog", "upland"]};
+const CHAR_GROUPS = {"Leaf": [["no_blade", "No leaf blade — leaves absent or reduced to bladeless sheaths"], ["setaceous", "Leaf setaceous / bristle-like (< 1mm; snaps — essentially solid)"], ["lf_narrow", "Leaf ≤ 2mm wide (flat, channelled or involute; not setaceous)"], ["lf_medium", "Leaf 2–7mm wide"], ["lf_broad", "Leaf > 7mm wide"], ["glaucous", "Leaves glaucous on at least one side"], ["hairy", "Leaves or sheath hairy (use hand lens)"], ["trig_tip", "Leaf with a distinct trigonous (3-angled) tip"]], "Ligule & Sheath": [["lig_absent", "Ligule absent"], ["lig_short", "Ligule present, ≤ 3mm"], ["lig_long", "Ligule > 3mm"], ["false_stem", "False stem on sterile shoots"], ["sh_pale", "Basal sheath pale / white / straw / cream"], ["sh_red", "Basal sheath red, pink or crimson"], ["sh_dark", "Basal sheath dark brown or black"], ["sh_fibrous", "Sheath becoming fibrous with age"]], "Habit": [["elev_tuss", "Elevated tussock on dead-material pedestal (> 10cm)"], ["tussock", "Tussock-forming (any type)"], ["rh_long", "Long creeping rhizomes"], ["st_triang", "Stem triangular in cross-section"], ["st_round", "Stem round / terete in cross-section"], ["plant_tall", "Plant commonly > 60cm tall"]], "Habitat": [["aquatic", "Aquatic / emergent from open water"], ["acid_bog", "Acid bog, wet heath or oligotrophic mire"], ["rich_fen", "Base-rich fen, calcareous flush or limestone"], ["wet_grass", "Wet grassland, swamp, ditch or marsh"], ["woodland", "Woodland"], ["dry_grass", "Dry grassland, heath, stable dune or rocky places"], ["coastal", "Coastal (saltmarsh, dune slack, spray zone)"], ["upland", "Upland / montane (mainly > 300m)"]]};
+
+// Build a set of character IDs for each taxon (for fast lookup)
+const TAXA_SETS = {};
+for (const [name, chars] of Object.entries(TAXA)) {
+  TAXA_SETS[name] = new Set(chars);
+}
+const ALL_TAXA = Object.keys(TAXA).sort();
+const N_TOTAL = ALL_TAXA.length;
+
+let selected = new Set();
+
+// Build sidebar checkboxes
+function buildSidebar() {
+  const container = document.getElementById('char-groups');
+  const groupKeys = Object.keys(CHAR_GROUPS);
+  const groupIds = ['leaf', 'sheath', 'habit', 'hbt'];
+
+  groupKeys.forEach((groupName, gi) => {
+    const gid = groupIds[gi];
+    const chars = CHAR_GROUPS[groupName];
+    const isOpen = gi === 0; // only Leaf open by default
+
+    const div = document.createElement('div');
+    div.className = 'char-group';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'char-group-header' + (isOpen ? '' : ' collapsed');
+    hdr.id = 'hdr_' + gid;
+    hdr.innerHTML = `${groupName} <span class="chevron">▼</span>`;
+    hdr.onclick = () => toggleGroup(gid);
+
+    const body = document.createElement('div');
+    body.className = 'char-group-body';
+    body.id = 'body_' + gid;
+    body.style.display = isOpen ? '' : 'none';
+
+    chars.forEach(([charId, charLabel]) => {
+      const label = document.createElement('label');
+      label.className = 'char-label';
+      label.innerHTML = `<input type="checkbox" id="cb_${charId}" value="${charId}" onchange="onCheck(this)"> ${charLabel}`;
+      body.appendChild(label);
+    });
+
+    div.appendChild(hdr);
+    div.appendChild(body);
+    container.appendChild(div);
+  });
+}
+
+function toggleGroup(gid) {
+  const body = document.getElementById('body_' + gid);
+  const hdr  = document.getElementById('hdr_' + gid);
+  if (!body || !hdr) return;
+  const isHidden = body.style.display === 'none';
+  body.style.display = isHidden ? '' : 'none';
+  hdr.classList.toggle('collapsed', !isHidden);
+}
+
+function onCheck(cb) {
+  if (cb.checked) selected.add(cb.value);
+  else selected.delete(cb.value);
+  render();
+}
+
+function clearAll() {
+  selected.clear();
+  document.querySelectorAll('.char-label input[type=checkbox]').forEach(cb => cb.checked = false);
+  render();
+}
+
+function filter() {
+  if (selected.size === 0) return ALL_TAXA;
+  return ALL_TAXA.filter(name => {
+    const s = TAXA_SETS[name];
+    for (const ch of selected) {
+      if (!s.has(ch)) return false;
+    }
+    return true;
+  });
+}
+
+// Flat map of charId -> label for active summary
+function buildCharLabelMap() {
+  const map = {};
+  for (const chars of Object.values(CHAR_GROUPS)) {
+    for (const [id, label] of chars) map[id] = label;
+  }
+  return map;
+}
+const CHAR_LABEL_MAP = buildCharLabelMap();
+
+function render() {
+  const taxa = filter();
+  const n = taxa.length;
+
+  // Header
+  const hdr = document.getElementById('results-header');
+  let countHtml = '';
+  if (selected.size === 0) {
+    countHtml = `<div class="taxon-count"><span class="n-match">${N_TOTAL}</span> taxa — select characters to narrow</div>`;
+  } else {
+    countHtml = `<div class="taxon-count"><span class="n-match">${n}</span> of ${N_TOTAL} ${n === 1 ? 'taxon matches' : 'taxa match'}</div>`;
+  }
+
+  let activeHtml = '';
+  if (selected.size > 0) {
+    const labels = [...selected].map(id => {
+      const lbl = CHAR_LABEL_MAP[id] || id;
+      return lbl.length > 42 ? lbl.substring(0, 40) + '…' : lbl;
+    });
+    activeHtml = `<div class="active-chars">${selected.size} character(s) selected:<br>${labels.join(' · ')}</div>`;
+  }
+  hdr.innerHTML = countHtml + activeHtml;
+
+  // Grid
+  const grid = document.getElementById('taxon-grid');
+  if (n === 0) {
+    grid.innerHTML = `<div class="no-match">⚠️ No taxa match this combination.<br>Try removing one or more characters — the combination may be contradictory, or the character may be variable in your plant.</div>`;
+  } else {
+    grid.innerHTML = taxa.map(tx =>
+      `<div class="taxon-card"><div class="taxon-name">${tx}</div></div>`
+    ).join('');
+  }
+}
+
+buildSidebar();
+render();
+</script>
+</body>
+</html>
